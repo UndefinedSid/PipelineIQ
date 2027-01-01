@@ -49,9 +49,13 @@ runs:
         REPO_NAME: ${{ github.repository }}
       run: |
         echo "Running AI CI/CD Failure Triage Assistant..."
+        pr_number_args=()
+        if [ -n "$PR_NUMBER" ]; then
+          pr_number_args+=(--pr-number "$PR_NUMBER")
+        fi
         if [ -n "${{ inputs.log-file }}" ]; then
-          triage analyze --log-file "${{ inputs.log-file }}" --provider "$LLM_PROVIDER" --repo "$REPO_NAME" --pr-number "$PR_NUMBER" --output-md "$GITHUB_STEP_SUMMARY"
+          triage analyze --log-file "${{ inputs.log-file }}" --provider "$LLM_PROVIDER" --repo "$REPO_NAME" "${pr_number_args[@]}" --output-md "$GITHUB_STEP_SUMMARY"
         else
           # Fallback to analyzing test logs if present
-          triage analyze --step "${{ github.job }}" --provider "$LLM_PROVIDER" --repo "$REPO_NAME" --pr-number "$PR_NUMBER" --output-md "$GITHUB_STEP_SUMMARY"
+          triage analyze --step "${{ github.job }}" --provider "$LLM_PROVIDER" --repo "$REPO_NAME" "${pr_number_args[@]}" --output-md "$GITHUB_STEP_SUMMARY"
         fi
