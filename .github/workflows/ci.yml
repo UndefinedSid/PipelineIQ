@@ -25,14 +25,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run Test Suite (Demonstration Failure)
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run Test Suite
         id: test_step
         run: |
           set -o pipefail
           echo "Running automated test suite..."
-          # Note: This deliberate assertion failure demonstrates the AI Triage Assistant in action.
-          # To make the build pass, replace this with: pytest tests/ -v
-          python -c "assert False, 'AssertionError: Expected HTTP 200 OK but got 500 Internal Server Error in payment_service.py:84'" 2>&1 | tee build.log
+          pytest tests/ -v 2>&1 | tee build.log
 
       - name: AI Build Failure Triage Assistant
         if: failure()
